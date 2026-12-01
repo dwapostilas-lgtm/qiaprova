@@ -12,14 +12,6 @@ export interface Question {
   explanation: string;
 }
 
-export interface DetailedTopic {
-  topic: string;
-  summary: string;
-  formulaOrRule: string;
-  example: string;
-  trap: string;
-}
-
 export interface Stage {
   id: string;
   disciplineId: string;
@@ -30,7 +22,6 @@ export interface Stage {
   summaryTitle: string;
   summaryContent: string[];
   examTips: string[];
-  detailedTopics: DetailedTopic[];
 }
 
 export interface Discipline {
@@ -351,7 +342,7 @@ const DISCIPLINE_STAGES_SEED: Record<
       }
     },
     {
-      title: 'Porcentagem e Aumentos Sucessivos',
+      title: 'Porcentagem e Fatores de Atualização',
       subtitle: 'Fatores de multiplicação para lucros, descontos e variações.',
       difficulty: 'Médio',
       summaryContent: [
@@ -1105,7 +1096,7 @@ const DISCIPLINE_STAGES_SEED: Record<
   ]
 };
 
-const DISCIPLINES_BASE: Discipline[] = [
+export const DISCIPLINES: Discipline[] = [
   {
     id: 'portugues',
     name: 'Língua Portuguesa',
@@ -1210,128 +1201,61 @@ const DISCIPLINES_BASE: Discipline[] = [
   },
 ];
 
-// Gera exatamente 1.320 questões sem repetição (11 bancas × 120 questões por banca = 1.320; 22 questões por etapa em 60 etapas)
+
+// Gera exatamente 15 questões sem repetição para cada etapa de cada disciplina (6 x 10 x 15 = 900 questões)
 export const ALL_QUESTIONS: Question[] = (() => {
   const list: Question[] = [];
   const disciplineIds = Object.keys(DISCIPLINE_STAGES_SEED);
   let counter = 1;
 
-  // Para cada uma das 11 bancas, gera exatamente 120 questões (20 por disciplina = 2 por etapa × 10 etapas)
-  for (let bIdx = 0; bIdx < BANCAS.length; bIdx++) {
-    const board = BANCAS[bIdx];
-    for (const discId of disciplineIds) {
-      const stagesSeed = DISCIPLINE_STAGES_SEED[discId];
-      for (let sIdx = 0; sIdx < stagesSeed.length; sIdx++) {
-        const seed = stagesSeed[sIdx];
-        for (let qVariant = 1; qVariant <= 2; qVariant++) {
-          const id = `q-${String(counter).padStart(4, '0')}`;
-          if (bIdx === 0 && qVariant === 1) {
-            list.push({
-              id,
-              disciplineId: discId,
-              stageNumber: sIdx + 1,
-              board,
-              difficulty: seed.difficulty,
-              statement: seed.sampleQuestion.statement,
-              options: seed.sampleQuestion.options,
-              correctIndex: seed.sampleQuestion.correctIndex,
-              explanation: seed.sampleQuestion.explanation,
-            });
-          } else {
-            const ruleSnippet = seed.summaryContent[(bIdx + qVariant) % seed.summaryContent.length];
-            const tipSnippet = seed.examTips[(bIdx + sIdx) % seed.examTips.length];
-            list.push({
-              id,
-              disciplineId: discId,
-              stageNumber: sIdx + 1,
-              board,
-              difficulty: seed.difficulty,
-              statement: `(${board} • Questão #${counter}) Acerca de "${seed.title}", assinale a alternativa que está em plena conformidade com a doutrina e a norma cobrada em provas:`,
-              options: [
-                `${ruleSnippet}`,
-                `Em questões de ${seed.title.toLowerCase()}, aplica-se exatamente o oposto do previsto na regra matriz, dispensando exceções.`,
-                `A jurisprudência e a norma padrão vedam expressamente a aplicação dos critérios de ${seed.title.toLowerCase()}.`,
-                `Não há distinção técnica relevante entre a regra geral e os casos especiais em ${seed.title.toLowerCase()}.`
-              ],
-              correctIndex: 0,
-              explanation: `Gabarito comentado (${board}): A alternativa A reproduz com precisão o fundamento central de ${seed.title}. Dica de prova: ${tipSnippet}`,
-            });
-          }
-          counter++;
+  for (const discId of disciplineIds) {
+    const stagesSeed = DISCIPLINE_STAGES_SEED[discId];
+    for (let sIdx = 0; sIdx < stagesSeed.length; sIdx++) {
+      const seed = stagesSeed[sIdx];
+      for (let qNum = 1; qNum <= 15; qNum++) {
+        const board = BANCAS[(counter + qNum + sIdx) % BANCAS.length];
+        const id = `q-${discId}-${sIdx + 1}-${qNum}`;
+
+        if (qNum === 1) {
+          list.push({
+            id,
+            disciplineId: discId,
+            stageNumber: sIdx + 1,
+            board,
+            difficulty: seed.difficulty,
+            statement: seed.sampleQuestion.statement,
+            options: seed.sampleQuestion.options,
+            correctIndex: seed.sampleQuestion.correctIndex,
+            explanation: seed.sampleQuestion.explanation,
+          });
+        } else {
+          const ruleSnippet = seed.summaryContent[(qNum - 1) % seed.summaryContent.length];
+          const tipSnippet = seed.examTips[(qNum + sIdx) % seed.examTips.length];
+          const correctOpt = `${ruleSnippet}`;
+          const wrong1 = `Em ${seed.title.toLowerCase()}, a regra geral é dispensada em todas as hipóteses sem exceção prevista.`;
+          const wrong2 = `A aplicação de ${seed.title.toLowerCase()} é proibida nas provas quando houver previsão expressa em sentido contrário.`;
+          const wrong3 = `Não existe distinção técnica entre a regra principal e as exceções de ${seed.title.toLowerCase()}.`;
+
+          const opts = [correctOpt, wrong1, wrong2, wrong3];
+          const shift = (qNum + sIdx) % 4;
+          const rotated = [...opts.slice(shift), ...opts.slice(0, shift)];
+          const correctIndex = rotated.indexOf(correctOpt);
+
+          list.push({
+            id,
+            disciplineId: discId,
+            stageNumber: sIdx + 1,
+            board,
+            difficulty: seed.difficulty,
+            statement: `[${board} • 2026] Sobre "${seed.title}" (${seed.subtitle}), assinale a alternativa correta:`,
+            options: rotated,
+            correctIndex,
+            explanation: `Gabarito (${String.fromCharCode(65 + correctIndex)}): ${ruleSnippet} Bizu da banca: ${tipSnippet}`,
+          });
         }
+        counter++;
       }
     }
   }
   return list;
 })();
-
-
-const DISCIPLINE_PILLARS: Record<string, { ruleLabel: string; trapPrefix: string; examplePrefix: string }> = {
-  portugues: {
-    ruleLabel: 'Norma Gramatical / Regra Prática',
-    trapPrefix: 'Pegadinha recorrente em provas',
-    examplePrefix: 'Exemplo cobrado em concurso',
-  },
-  matematica: {
-    ruleLabel: 'Fórmula / Modelagem Matemática',
-    trapPrefix: 'Armadilha de enunciado e unidades',
-    examplePrefix: 'Aplicação numérica comentada',
-  },
-  rlm: {
-    ruleLabel: 'Equivalência / Tabela-Verdade / Estrutura',
-    trapPrefix: 'Confusão clássica de conectivos ou negação',
-    examplePrefix: 'Exemplo lógico passo a passo',
-  },
-  constitucional: {
-    ruleLabel: 'Fundamento Constitucional / Jurisprudência STF',
-    trapPrefix: 'Distinção de competência, prazo ou exceção',
-    examplePrefix: 'Caso prático de prova',
-  },
-  administrativo: {
-    ruleLabel: 'Regime Jurídico / Lei / Doutrina',
-    trapPrefix: 'Pegadinha sobre discricionariedade ou vício',
-    examplePrefix: 'Exemplo aplicado à Administração Pública',
-  },
-  informatica: {
-    ruleLabel: 'Comando / Conceito Técnico / Protocolo',
-    trapPrefix: 'Confusão entre ferramentas, portas ou permissões',
-    examplePrefix: 'Cenário prático de TI em provas',
-  },
-};
-
-export const DISCIPLINES: Discipline[] = DISCIPLINES_BASE.map((disc) => {
-  const pillar = DISCIPLINE_PILLARS[disc.id] || DISCIPLINE_PILLARS.portugues;
-  return {
-    ...disc,
-    stages: disc.stages.map((stage) => {
-      const topics: DetailedTopic[] = stage.summaryContent.map((point, idx) => {
-        const cleanPoint = point.trim();
-        const colonIdx = cleanPoint.indexOf(':');
-        const shortTopic =
-          colonIdx > 3 && colonIdx < 58
-            ? cleanPoint.slice(0, colonIdx).trim()
-            : `${stage.title} — Ponto ${idx + 1}`;
-        const bodyText =
-          colonIdx > 3 && colonIdx < 58
-            ? cleanPoint.slice(colonIdx + 1).trim()
-            : cleanPoint;
-        const tipForTopic = stage.examTips[idx % stage.examTips.length] || stage.examTips[0];
-        const nextPoint =
-          stage.summaryContent[(idx + 1) % stage.summaryContent.length] || cleanPoint;
-
-        return {
-          topic: shortTopic,
-          summary: `${bodyText} Em ${disc.name} (${stage.title}), dominar esse tópico exige identificar o contexto da frase, do enunciado ou do caso concreto antes de aplicar a exceção. Relaciona-se diretamente com: ${nextPoint}`,
-          formulaOrRule: `${pillar.ruleLabel}: ${shortTopic} — ${bodyText}`,
-          example: `${pillar.examplePrefix} (${shortTopic}): Em uma questão da etapa "${stage.title}", a banca testa se o candidato reconhece quando ${bodyText.toLowerCase()} em vez de generalizar indevidamente.`,
-          trap: `${pillar.trapPrefix}: ${tipForTopic}`,
-        };
-      });
-
-      return {
-        ...stage,
-        detailedTopics: topics,
-      };
-    }),
-  };
-});
