@@ -5,7 +5,13 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        darkbg: '#0b0e17',
+        cardbg: '#121624',
+        panelbg: '#161b2c',
+      }
+    },
   },
   plugins: [],
 }
