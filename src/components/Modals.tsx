@@ -6,16 +6,13 @@ import {
   CheckCircle2,
   XCircle,
   ArrowRight,
+  ArrowLeft,
   Award,
+  Sparkles,
   Play,
-  ChevronDown,
-  ChevronUp,
-  AlertTriangle,
-  FileCheck2,
-  Crown,
-  SkipForward,
+  Heart,
 } from 'lucide-react';
-import { DetailedTopic, Question, Stage } from '../data/curriculum';
+import { Question, Stage } from '../data/curriculum';
 import { soundFX } from '../services/sound';
 
 interface SummaryModalProps {
@@ -33,13 +30,9 @@ export const SummaryModal: React.FC<SummaryModalProps> = ({
   onPlayStage,
   canPlay,
 }) => {
-  const [selectedTopicIndex, setSelectedTopicIndex] = useState<number>(0);
-  const topics: DetailedTopic[] = stage.detailedTopics || [];
-  const activeTopic = topics[selectedTopicIndex] || topics[0];
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#121624] shadow-2xl">
+      <div className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#121624] shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-violet-400">
@@ -57,77 +50,18 @@ export const SummaryModal: React.FC<SummaryModalProps> = ({
 
         <div className="flex-1 space-y-5 overflow-y-auto p-6">
           <div className="rounded-xl border border-slate-800 bg-[#0b0e17] p-5">
-            <div className="mb-3 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-400">
-                <BookOpen className="h-4 w-4" />
-                <span>Clique em um assunto para abrir a explicação detalhada</span>
-              </div>
-              <span className="text-[11px] text-slate-400">{topics.length} assuntos</span>
+            <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-400">
+              <BookOpen className="h-4 w-4" />
+              <span>Resumo Teórico Direto ao Ponto</span>
             </div>
-
-            <div className="grid gap-2 sm:grid-cols-2">
-              {topics.map((item, idx) => {
-                const isSelected = idx === selectedTopicIndex;
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => {
-                      soundFX.playClick();
-                      setSelectedTopicIndex(idx);
-                    }}
-                    className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-bold transition ${
-                      isSelected
-                        ? 'border-violet-400 bg-violet-600/20 text-white shadow-sm'
-                        : 'border-slate-800 bg-[#121624] text-slate-300 hover:border-slate-700 hover:text-white'
-                    }`}
-                  >
-                    <span className="truncate pr-2">{item.topic}</span>
-                    {isSelected ? (
-                      <ChevronUp className="h-4 w-4 shrink-0 text-violet-300" />
-                    ) : (
-                      <ChevronDown className="h-4 w-4 shrink-0 text-slate-500" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {activeTopic && (
-              <div className="mt-4 space-y-3 rounded-xl border border-violet-500/30 bg-[#13192c] p-4">
-                <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
-                  <h4 className="text-sm font-extrabold text-white">{activeTopic.topic}</h4>
-                  <span className="rounded-md bg-violet-500/15 px-2 py-0.5 text-[10px] font-bold uppercase text-violet-300">
-                    Explicação Aprofundada
-                  </span>
-                </div>
-
-                <p className="text-xs sm:text-sm leading-relaxed text-slate-200">
-                  {activeTopic.summary}
-                </p>
-
-                <div className="rounded-lg border border-sky-500/25 bg-sky-500/10 p-3 text-xs leading-relaxed text-sky-100">
-                  <div className="mb-1 flex items-center gap-1.5 font-bold text-sky-300">
-                    <FileCheck2 className="h-3.5 w-3.5" />
-                    <span>Diretriz / Regra / Fórmula</span>
-                  </div>
-                  <p>{activeTopic.formulaOrRule}</p>
-                </div>
-
-                <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-3 text-xs leading-relaxed text-emerald-100">
-                  <div className="mb-1 font-bold text-emerald-300">Exemplo Aplicado em Prova</div>
-                  <p>{activeTopic.example}</p>
-                </div>
-
-                <div className="rounded-lg border border-rose-500/25 bg-rose-500/10 p-3 text-xs leading-relaxed text-rose-100">
-                  <div className="mb-1 flex items-center gap-1.5 font-bold text-rose-300">
-                    <AlertTriangle className="h-3.5 w-3.5" />
-                    <span>Atenção à Pegadinha</span>
-                  </div>
-                  <p>{activeTopic.trap}</p>
-                </div>
-              </div>
-            )}
+            <ul className="space-y-3 text-sm leading-relaxed text-slate-200">
+              {stage.summaryContent.map((paragraph, i) => (
+                <li key={i} className="flex items-start gap-2.5">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-500" />
+                  <span>{paragraph}</span>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-5">
@@ -171,6 +105,7 @@ export const SummaryModal: React.FC<SummaryModalProps> = ({
 interface QuizModalProps {
   title: string;
   subtitle: string;
+  topicLabel?: string;
   questions: Question[];
   onClose: () => void;
   onRecordAnswer: (question: Question, isCorrect: boolean) => void;
@@ -180,6 +115,7 @@ interface QuizModalProps {
 export const QuizModal: React.FC<QuizModalProps> = ({
   title,
   subtitle,
+  topicLabel,
   questions,
   onClose,
   onRecordAnswer,
@@ -188,9 +124,19 @@ export const QuizModal: React.FC<QuizModalProps> = ({
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [hits, setHits] = useState(0);
+  const [lives, setLives] = useState(3);
+  const [seconds, setSeconds] = useState(16);
   const [done, setDone] = useState(false);
 
   const current = questions[idx];
+
+  useEffect(() => {
+    if (done || selected !== null) return;
+    const t = setInterval(() => {
+      setSeconds((s) => (s > 0 ? s + 1 : 16));
+    }, 1000);
+    return () => clearInterval(t);
+  }, [idx, selected, done]);
 
   const handleChoose = (optIndex: number) => {
     if (selected !== null) return;
@@ -200,6 +146,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
       setHits((h) => h + 1);
       soundFX.playSuccess();
     } else {
+      setLives((l) => Math.max(0, l - 1));
       soundFX.playError();
     }
     onRecordAnswer(current, isCorrect);
@@ -210,6 +157,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({
     if (idx + 1 < questions.length) {
       setIdx((i) => i + 1);
       setSelected(null);
+      setSeconds(16);
     } else {
       setDone(true);
       const earned = Math.max(50, hits * 25);
@@ -219,213 +167,194 @@ export const QuizModal: React.FC<QuizModalProps> = ({
 
   if (!current) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#121624] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
-              {subtitle}
-            </span>
-            <h3 className="text-base font-extrabold text-white">{title}</h3>
-          </div>
-          <button
-            onClick={onClose}
-            className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-6">
-          {done ? (
-            <div className="flex flex-col items-center py-8 text-center">
-              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-400/30 bg-amber-500/15 text-amber-400">
-                <Award className="h-9 w-9" />
-              </div>
-              <h4 className="text-2xl font-black text-white">Desafio Concluído!</h4>
-              <p className="mt-2 text-sm text-slate-300">
-                Você acertou <strong className="text-emerald-400">{hits}</strong> de{' '}
-                <strong>{questions.length}</strong> questões e ganhou{' '}
-                <strong className="text-amber-400">+{Math.max(50, hits * 25)} XP</strong>!
-              </p>
-              <button
-                onClick={onClose}
-                className="mt-6 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-6 py-3 text-xs font-bold text-white shadow-lg shadow-violet-600/30"
-              >
-                Continuar na Trilha
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-400">
-                  Questão {idx + 1} de {questions.length}
-                </span>
-                <span className="rounded-lg border border-violet-500/30 bg-violet-500/10 px-2.5 py-1 font-bold text-violet-300">
-                  Banca: {current.board}
-                </span>
-              </div>
-
-              <p className="text-sm font-medium leading-relaxed text-white sm:text-base">
-                {current.statement}
-              </p>
-
-              <div className="space-y-2.5">
-                {current.options.map((opt, oIdx) => {
-                  const answered = selected !== null;
-                  const correct = oIdx === current.correctIndex;
-                  const chosen = oIdx === selected;
-
-                  let cls =
-                    'border-slate-800 bg-[#0b0e17] text-slate-200 hover:border-violet-500/60';
-                  if (answered) {
-                    if (correct) {
-                      cls = 'border-emerald-500 bg-emerald-500/15 text-emerald-200';
-                    } else if (chosen) {
-                      cls = 'border-rose-500 bg-rose-500/15 text-rose-200';
-                    } else {
-                      cls = 'border-slate-800/50 bg-[#0b0e17]/40 text-slate-500';
-                    }
-                  }
-
-                  return (
-                    <button
-                      key={oIdx}
-                      disabled={answered}
-                      onClick={() => handleChoose(oIdx)}
-                      className={`flex w-full items-center justify-between rounded-xl border p-4 text-left text-xs sm:text-sm transition ${cls}`}
-                    >
-                      <span>
-                        <strong className="mr-2 text-violet-400">
-                          {String.fromCharCode(65 + oIdx)})
-                        </strong>
-                        {opt}
-                      </span>
-                      {answered && correct && (
-                        <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
-                      )}
-                      {answered && chosen && !correct && (
-                        <XCircle className="h-5 w-5 shrink-0 text-rose-400" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {selected !== null && (
-                <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4 text-xs leading-relaxed text-indigo-100">
-                  <p className="mb-1 font-bold text-indigo-300">Comentário do Professor:</p>
-                  <p>{current.explanation}</p>
-                </div>
-              )}
-
-              {selected !== null && (
-                <div className="flex justify-end">
-                  <button
-                    onClick={handleNext}
-                    className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-2.5 text-xs font-bold text-white"
-                  >
-                    <span>{idx + 1 < questions.length ? 'Próxima Questão' : 'Finalizar Etapa'}</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export const IntroModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const [progress, setProgress] = useState<number>(100);
-
-  useEffect(() => {
-    setProgress(25);
-    const t1 = setTimeout(() => setProgress(65), 140);
-    const t2 = setTimeout(() => setProgress(100), 280);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, []);
+  const pctProgress = Math.round(((idx + 1) / questions.length) * 100);
+  const boardShort = current.board.split(' ')[0];
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex flex-col justify-between bg-[#070b14] text-slate-100"
-      style={{
-        backgroundImage:
-          'linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)',
-        backgroundSize: '48px 48px',
-      }}
-    >
-      {/* Top right ENTRAR AGORA button */}
-      <div className="flex justify-end p-5">
+    <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-[#050811] text-slate-100">
+      {/* Top Quiz Bar matching screenshot 3 */}
+      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 bg-[#050811]/95 px-6 py-4 backdrop-blur-md">
         <button
           type="button"
-          onClick={() => {
-            soundFX.playClick();
-            onClose();
-          }}
-          className="flex items-center gap-2 rounded-xl border border-slate-700/80 bg-[#121829]/90 px-4 py-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-200 hover:border-violet-400 hover:text-white transition"
+          onClick={onClose}
+          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-300 hover:text-white transition"
         >
-          <span>ENTRAR AGORA</span>
-          <SkipForward className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-4 w-4" />
+          <span>Voltar</span>
         </button>
-      </div>
 
-      {/* Center Splash Content */}
-      <div className="mx-auto flex w-full max-w-2xl flex-col items-center px-6 text-center">
-        {/* Shield Emblem */}
-        <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-3xl border-2 border-amber-500/70 bg-gradient-to-b from-[#16203a] to-[#0e1526] shadow-[0_0_45px_rgba(99,102,241,0.35)]">
-          <div className="flex flex-col items-center">
-            <Crown className="mb-0.5 h-4 w-4 text-amber-400" />
-            <span className="bg-gradient-to-r from-sky-300 via-cyan-200 to-amber-300 bg-clip-text text-3xl font-black tracking-tight text-transparent">
-              Qi
+        <div className="flex flex-1 max-w-md flex-col gap-1.5">
+          <div className="flex items-center justify-between text-xs font-bold">
+            <span className="text-slate-200">
+              Questão {idx + 1} de {questions.length}
             </span>
+            <span className="text-amber-400">{boardShort}</span>
           </div>
-        </div>
-
-        {/* Badge */}
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500/10 px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-widest text-amber-300">
-          <Crown className="h-3.5 w-3.5 text-amber-400" />
-          <span>SUA JORNADA RUMO À APROVAÇÃO</span>
-        </div>
-
-        {/* Brand Title */}
-        <h1 className="text-4xl font-black tracking-tight text-white sm:text-5xl">
-          QI{' '}
-          <span className="bg-gradient-to-r from-amber-300 via-yellow-200 to-sky-400 bg-clip-text text-transparent">
-            APROVA
-          </span>
-        </h1>
-
-        <p className="mt-3 text-base font-extrabold text-white sm:text-lg">
-          Domine a banca. Vença o desafio. Conquiste sua vaga.
-        </p>
-
-        <p className="mt-2 max-w-lg text-xs sm:text-sm leading-relaxed text-slate-400">
-          Avance etapa por etapa de cima para baixo, estude resumos completos e resolva questões comentadas das maiores bancas do país.
-        </p>
-
-        {/* Loading Progress Bar */}
-        <div className="mt-10 w-full max-w-md">
-          <div className="mb-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider">
-            <span className="text-slate-400">PRONTO PARA CONQUISTAR SUA VAGA.</span>
-            <span className="text-amber-400">{progress}%</span>
-          </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800/90">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800/90">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-violet-500 via-indigo-400 to-amber-400 transition-all duration-300"
-              style={{ width: `${progress}%` }}
+              className="h-full rounded-full transition-all duration-300"
+              style={{
+                width: `${pctProgress}%`,
+                background: 'linear-gradient(90deg, #6366F1 0%, #EC4899 55%, #F59E0B 100%)',
+              }}
             />
           </div>
         </div>
-      </div>
 
-      <div className="h-10" />
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1">
+            {[0, 1, 2].map((hIdx) => (
+              <Heart
+                key={hIdx}
+                className={`h-4 w-4 ${
+                  hIdx < lives ? 'fill-rose-500 text-rose-500' : 'text-slate-700'
+                }`}
+              />
+            ))}
+          </div>
+          <span className="rounded-lg border border-slate-800 bg-[#0d1222] px-2.5 py-1 text-xs font-bold text-slate-200">
+            {seconds}s
+          </span>
+        </div>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center px-6 py-8">
+        {done ? (
+          <div className="mx-auto flex w-full max-w-xl flex-col items-center rounded-2xl border border-slate-800 bg-[#0d1222] p-8 text-center shadow-[0_14px_38px_rgba(0,0,0,0.6)]">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-400/30 bg-amber-500/15 text-amber-400">
+              <Award className="h-9 w-9" />
+            </div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
+              {title} • {subtitle}
+            </p>
+            <h4 className="mt-1 text-2xl font-black text-white">Etapa Concluída!</h4>
+            <p className="mt-2 text-sm text-slate-300">
+              Você acertou <strong className="text-emerald-400">{hits}</strong> de{' '}
+              <strong>{questions.length}</strong> questões e ganhou{' '}
+              <strong className="text-amber-400">+{Math.max(50, hits * 25)} XP</strong>!
+            </p>
+            <button
+              type="button"
+              onClick={onClose}
+              className="mt-6 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-6 py-3 text-xs font-bold text-white shadow-lg shadow-violet-600/30"
+            >
+              Continuar na Trilha
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {/* Badges: Banca + Assunto */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="rounded-lg border border-amber-500/40 bg-amber-950/35 px-3 py-1 text-xs font-bold text-amber-300">
+                Banca: {boardShort}
+              </span>
+              {topicLabel && (
+                <span className="rounded-lg border border-slate-800 bg-[#0d1222] px-3 py-1 text-xs font-semibold text-slate-300">
+                  {topicLabel}
+                </span>
+              )}
+            </div>
+
+            {/* Question Card */}
+            <div className="rounded-2xl border border-slate-800/90 bg-[#0b101e] p-6 shadow-[0_12px_32px_rgba(0,0,0,0.45)]">
+              <p className="text-sm font-semibold leading-relaxed text-white sm:text-base">
+                {current.statement}
+              </p>
+            </div>
+
+            {/* Options A, B, C, D */}
+            <div className="space-y-3">
+              {current.options.map((opt, oIdx) => {
+                const answered = selected !== null;
+                const correct = oIdx === current.correctIndex;
+                const chosen = oIdx === selected;
+
+                let cardCls =
+                  'border-slate-800/90 bg-[#0b101e] text-slate-200 hover:border-slate-700 hover:bg-[#10172b]';
+                let badgeCls = 'border-slate-700 bg-[#12192e] text-slate-300';
+
+                if (answered) {
+                  if (correct) {
+                    cardCls = 'border-emerald-500 bg-emerald-500/15 text-emerald-100';
+                    badgeCls = 'border-emerald-400 bg-emerald-500/20 text-emerald-300';
+                  } else if (chosen) {
+                    cardCls = 'border-rose-500 bg-rose-500/15 text-rose-100';
+                    badgeCls = 'border-rose-400 bg-rose-500/20 text-rose-300';
+                  } else {
+                    cardCls = 'border-slate-800/50 bg-[#090d19]/60 text-slate-500';
+                  }
+                }
+
+                return (
+                  <button
+                    key={oIdx}
+                    type="button"
+                    disabled={answered}
+                    onClick={() => handleChoose(oIdx)}
+                    className={`flex w-full items-center justify-between gap-4 rounded-xl border p-4 text-left text-xs sm:text-sm transition ${cardCls}`}
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <span
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-xs font-extrabold ${badgeCls}`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}
+                      </span>
+                      <span>{opt}</span>
+                    </div>
+                    {answered && correct && (
+                      <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
+                    )}
+                    {answered && chosen && !correct && (
+                      <XCircle className="h-5 w-5 shrink-0 text-rose-400" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {selected !== null && (
+              <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4 text-xs leading-relaxed text-indigo-100">
+                <p className="mb-1 font-bold text-indigo-300">Comentário do Professor:</p>
+                <p>{current.explanation}</p>
+              </div>
+            )}
+
+            {selected !== null && (
+              <div className="flex justify-end pt-1">
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-violet-600/25"
+                >
+                  <span>{idx + 1 < questions.length ? 'Próxima Questão' : 'Finalizar Etapa'}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </main>
     </div>
   );
 };
+
+export const IntroModal: React.FC<{ onClose: () => void }> = ({ onClose }) => (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div className="w-full max-w-lg rounded-2xl border border-violet-500/30 bg-[#121624] p-6 text-center shadow-2xl">
+      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-600/30">
+        <Sparkles className="h-7 w-7" />
+      </div>
+      <h3 className="text-xl font-black text-white">Bem-vindo ao QI APROVA</h3>
+      <p className="mt-2 text-xs leading-relaxed text-slate-300">
+        Avance etapa por etapa de cima para baixo, estude resumos completos e resolva 15 questões comentadas por fase das maiores bancas do país.
+      </p>
+      <button
+        type="button"
+        onClick={onClose}
+        className="mt-6 w-full rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 py-3 text-xs font-bold text-white shadow-lg shadow-violet-600/30"
+      >
+        Continuar
+      </button>
+    </div>
+  </div>
+);
