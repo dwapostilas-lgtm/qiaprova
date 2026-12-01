@@ -28,20 +28,16 @@ export default function App() {
   const [lessonModalStage, setLessonModalStage] = useState(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [demoName, setDemoName] = useState('');
+
   const [quiz, setQuiz] = useState(null);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      console.error('Erro ao salvar estado:', e);
-    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state]);
 
   useEffect(() => {
     window.handleGoogleCredentialResponse = (response) => {
       try {
-        if (!response || !response.credential) return;
         const base64Url = response.credential.split('.')[1];
         const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
         const jsonPayload = decodeURIComponent(
@@ -417,6 +413,7 @@ export default function App() {
         )}
       </main>
 
+      {/* MODAL RESUMO */}
       {lessonModalStage && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-[#111827] border border-violet-500/40 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 relative">
@@ -464,6 +461,7 @@ export default function App() {
         </div>
       )}
 
+      {/* MODAL QUIZ */}
       {quiz && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-[#111827] border border-violet-500/40 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 relative">
@@ -594,6 +592,7 @@ export default function App() {
         </div>
       )}
 
+      {/* MODAL LOGIN GOOGLE */}
       {authModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-[#111827] border border-violet-500/40 rounded-2xl max-w-md w-full p-6 relative text-center">
